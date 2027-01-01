@@ -1,0 +1,27 @@
+services:
+  repocheckme:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: repocheckme:local
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      - BIND_ADDR=0.0.0.0:8000
+      # Isi di shell / file .env (jangan commit API key ke Git)
+      - VIRUSTOTAL_API_KEY=${VIRUSTOTAL_API_KEY:-}
+    # Aktifkan baris di bawah jika host sudah memasang runtime gVisor (`runsc`):
+    # runtime: runsc
+    read_only: true
+    tmpfs:
+      - /tmp:noexec,nosuid,size=128m
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 512M
+    restart: unless-stopped
