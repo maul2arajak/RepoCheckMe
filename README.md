@@ -1,57 +1,67 @@
+<p align="center">
+  <img src="assets/repocheckme-banner.png" alt="RepoCheckMe — GitHub and ZIP Security Scanner" width="900">
+</p>
+
 # RepoCheckMe
 
-Pemeriksa keamanan file ZIP dan repositori GitHub publik, dibuat dengan Rust (Axum).
-Kode yang diperiksa tidak dijalankan.
+RepoCheckMe is a Rust-based security scanner for ZIP archives and public GitHub repositories. It analyzes files without executing the code under review.
 
-## Fitur
-- Upload ZIP, PDF, Word, Excel, PowerPoint, gambar, atau file lain (maks. 25 MB), atau tempel URL GitHub
-- Cek JavaScript di PDF, makro dan template luar di dokumen Office, dan data tersembunyi di PNG
-- Pola malware, ransomware, secret bocor, zip slip, dan program yang menyamar
-- Cek dependency rentan (OSV), OpenSSF Scorecard, dan hash VirusTotal
-- Memakai ClamAV, YARA-X, Gitleaks, dan Semgrep jika terpasang
-- Temuan malware ClamAV ditautkan ke path file dan signature yang terdeteksi
-- Laporan menampilkan versi/umur signature ClamAV dan menandai hasil terbatas jika signature usang atau tidak bisa diverifikasi
-- Antrean job, pembatasan request, dan konfigurasi Docker
+## Features
 
-- Membaca kode QR di gambar dan memberi peringatan untuk link mencurigakan
-- Riwayat menyimpan detail laporan di browser, dapat dibuka kembali dan dihapus satu per satu atau sekaligus
-- Ekspor laporan JSON/HTML/Word (.doc); cetak ke PDF melalui dialog cetak browser
-- Antarmuka bilingual ID/EN dengan transisi tema terang/gelap yang halus; preferensi tersimpan di browser
+- Scan ZIP, PDF, Word, Excel, PowerPoint, image, and other files up to 25 MB, or provide a GitHub URL.
+- Inspect PDFs for JavaScript, Office documents for macros and external templates, and PNG files for hidden data.
+- Detect malware patterns, ransomware indicators, exposed secrets, ZIP Slip, and disguised executables.
+- Check vulnerable dependencies with OSV, repository security practices with OpenSSF Scorecard, and file hashes with VirusTotal.
+- Use ClamAV, YARA-X, Gitleaks, and Semgrep when the tools are installed.
+- Map ClamAV detections to archive paths and detected signatures.
+- Report ClamAV signature age and mark results as limited when signatures are stale or cannot be verified.
+- Process scans with a job queue, apply request limits, and deploy with Docker.
+- Read QR codes in images and warn about suspicious links.
+- Keep scan history in the browser, reopen reports, and delete individual or all entries.
+- Export reports as JSON, HTML, or Word (`.doc`); print to PDF from the browser.
+- Switch between Indonesian and English, and between light and dark themes.
 
-## Cara menilai
-Mengikuti pita CVSS (dikali 10): Kritis 90-100, Tinggi 70-89, Sedang 40-69, Rendah 1-39.
-Temuan terparah menentukan pita. Status: Berbahaya mulai 70, Waspada mulai 20.
-Ini penyesuaian untuk RepoCheckMe, bukan skor CVSS resmi.
+## Risk scoring
 
-## Menjalankan
-Butuh Rust 1.88 atau lebih baru.
+RepoCheckMe adapts CVSS score bands by multiplying its score by 10: Critical 90–100, High 70–89, Medium 40–69, and Low 1–39. The most severe finding determines the band. A result is marked **Dangerous** at 70 or higher and **Caution** at 20 or higher. This is a RepoCheckMe-specific adaptation, not an official CVSS score.
 
-    cargo run
-    cargo test
+## Run locally
 
-Buka http://127.0.0.1:8000. Dengan Docker: `docker compose up --build`.
-Docker mengunduh database ClamAV sebelum server berjalan, menyimpannya di volume
-`clamav_db`, lalu memeriksa pembaruan signature secara berkala. Docker perlu
-koneksi internet saat pertama kali dijalankan.
+Rust 1.88 or later is required.
 
-## Konfigurasi
-| Variabel | Fungsi | Default |
+```sh
+cargo run
+cargo test
+```
+
+Open <http://127.0.0.1:8000>. To run with Docker:
+
+```sh
+docker compose up --build
+```
+
+Docker downloads the ClamAV database before starting the server, stores it in the `clamav_db` volume, and checks for signature updates periodically. An internet connection is required for the first run.
+
+## Configuration
+
+| Variable | Purpose | Default |
 |---|---|---|
-| `VIRUSTOTAL_API_KEY` | Cek hash di VirusTotal | kosong |
-| `URLHAUS_AUTH_KEY` | Cek link dari kode QR di URLhaus | kosong (tidak dicek) |
-| `REPORT_DB` | Path file SQLite; mengaktifkan link laporan (siapa pun yang punya link bisa membuka) | kosong |
-| `ANTHROPIC_API_KEY` | Penjelasan AI (berbayar); hanya nama temuan yang dikirim | kosong |
-| `AI_MODEL` | Model untuk penjelasan | claude-haiku-5-5 |
-| `ADMIN_TOKEN` | Akses daftar job lewat header `x-admin-token` | kosong (ditutup) |
-| `RATE_LIMIT_PER_MIN` | Batas request POST per IP | 10 |
-| `CLAMAV_TIMEOUT_SECS` | Batas waktu ClamAV | 180 |
-| `BIND_ADDR` | Alamat server | 127.0.0.1:8000 |
+| `VIRUSTOTAL_API_KEY` | Check file hashes with VirusTotal | Empty |
+| `URLHAUS_AUTH_KEY` | Check QR-code links with URLhaus | Empty (disabled) |
+| `REPORT_DB` | SQLite path; enables shareable report links accessible to anyone who has the link | Empty |
+| `ANTHROPIC_API_KEY` | Enable paid AI explanations; only finding names are sent | Empty |
+| `AI_MODEL` | Model used for explanations | `claude-haiku-5-5` |
+| `ADMIN_TOKEN` | Access the job list with the `x-admin-token` header | Empty (disabled) |
+| `RATE_LIMIT_PER_MIN` | Maximum POST requests per IP per minute | `10` |
+| `CLAMAV_TIMEOUT_SECS` | ClamAV timeout in seconds | `180` |
+| `BIND_ADDR` | Server bind address | `127.0.0.1:8000` |
 
-## Keterbatasan
-- Hasil "SAFE" bukan jaminan bebas malware.
-- Scan hanya dinyatakan lengkap jika ClamAV berhasil, signature berumur maksimal 48 jam, dan tidak ada file yang dilewati.
-- Tanpa Docker, ClamAV harus dipasang dan database signature-nya diperbarui sendiri.
-- Pencocokan pola bisa salah deteksi, termasuk pada file aturan proyek ini sendiri.
-- Data yang dikirim keluar: hash ke VirusTotal, daftar dependency ke OSV, nama repo ke Scorecard, link dari QR ke URLhaus (jika diaktifkan).
+## Limitations
 
-Detail keamanan: [SECURITY.md](SECURITY.md)
+- A **SAFE** result does not guarantee that a file is malware-free.
+- A scan is reported as complete only when ClamAV succeeds, its signatures are no more than 48 hours old, and no files were skipped.
+- When not using Docker, install ClamAV and update its signatures separately.
+- Pattern matching can produce false positives, including on files in this project's own rules.
+- Data sent to external services: file hashes to VirusTotal, dependency lists to OSV, repository names to Scorecard, and QR-code links to URLhaus (when enabled).
+
+See [SECURITY.md](SECURITY.md) for security layers, deployment guidance, and supply-chain practices.
