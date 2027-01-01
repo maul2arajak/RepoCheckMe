@@ -6,6 +6,7 @@ use tokio::sync::{Mutex, Semaphore};
 
 const MAX_CONCURRENT_JOBS: usize = 2;
 const MAX_STORED_JOBS: usize = 50;
+const MAX_PENDING_JOBS: usize = 10;
 
 #[derive(Clone)]
 pub struct JobRecord {
@@ -48,7 +49,6 @@ pub struct JobQueue {
 }
 
 struct JobStore {
-    counter: u64,
     order: VecDeque<String>,
     items: HashMap<String, JobRecord>,
 }
@@ -64,7 +64,6 @@ impl JobQueue {
     pub fn new() -> Self {
         Self {
             inner: Arc::new(Mutex::new(JobStore {
-                counter: 0,
                 order: VecDeque::new(),
                 items: HashMap::new(),
             })),
@@ -72,7 +71,12 @@ impl JobQueue {
         }
     }
 
-    pub async fn enqueue<F, Fut>(&self, target: String, source: String, task: F) -> JobRecord
+    pub async fn enqueue<F, Fut>(
+        &self,
+        target: String,
+        source: String,
+        task: F,
+    ) -> Option<JobRecord>
     where
         F: FnOnce() -> Fut + Send + 'static,
         Fut: std::future::Future<Output = Result<Value, String>> + Send + 'static,
@@ -80,8 +84,18 @@ impl JobQueue {
         let created_at = now_epoch_secs();
         let record = {
             let mut store = self.inner.lock().await;
-            store.counter += 1;
-            let id = format!("job_{}_{}", created_at, store.counter);
+            let pending = store
+                .items
+                .values()
+                .filter(|j| j.finished_at.is_none())
+                .count();
+            if pending >= MAX_PENDING_JOBS {
+                return None;
+            }
+            let mut random = [0u8; 16];
+            getrandom::fill(&mut random).expect("sumber acak sistem tidak tersedia");
+            let hex: String = random.iter().map(|b| format!("{b:02x}")).collect();
+            let id = format!("job_{hex}");
             let rec = JobRecord {
                 id: id.clone(),
                 target,
@@ -131,7 +145,7 @@ impl JobQueue {
             }
         });
 
-        record
+        Some(record)
     }
 
     pub async fn get(&self, id: &str) -> Option<JobRecord> {

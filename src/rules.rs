@@ -220,7 +220,7 @@ pub const RULES: &[Rule] = &[
         severity: "critical",
         weight: 35,
         exts: ".py .js .ts .ps1 .bat .cmd .c .cpp .cs .go .rs .rb .php .sh",
-        regex: r"\b(CreateRemoteThread|VirtualAllocEx|WriteProcessMemory)\b",
+        regex: r"\b(CreateRemoteThread|VirtualAllocEx|WriteProcessMemory)\s*\(",
         desc: "API Windows ini sering dipakai untuk menyisipkan kode ke proses program lain.",
         skip_comments: true,
         skip_docs_or_tests: true,
@@ -245,23 +245,54 @@ pub const RULES: &[Rule] = &[
 ];
 
 // Skrip teks (.bat, .cmd, .ps1) dipindai oleh RULES, bukan dianggap biner secara membabi buta.
-pub const BIN_EXTS: &[&str] = &["exe", "dll", "vbs", "scr", "msi", "apk", "jar", "so", "dylib"];
+pub const BIN_EXTS: &[&str] = &[
+    "exe", "dll", "vbs", "scr", "msi", "apk", "jar", "so", "dylib",
+];
 
 // Ekstensi dokumen/media yang sering dipakai untuk menyamarkan malware (double extension).
 pub const DECOY_EXTS: &[&str] = &[
-    "pdf", "doc", "docx", "xls", "xlsx", "ppt", "pptx",
-    "txt", "md", "csv", "json", "png", "jpg", "jpeg", "gif", "webp", "mp4", "mp3", "zip",
+    "pdf", "doc", "docx", "xls", "xlsx", "ppt", "pptx", "txt", "md", "csv", "json", "png", "jpg",
+    "jpeg", "gif", "webp", "mp4", "mp3", "zip",
 ];
 
 // Ekstensi executable berbahaya untuk pengecekan double-extension.
-pub const DANGEROUS_EXEC_EXTS: &[&str] = &["exe", "scr", "bat", "cmd", "ps1", "vbs", "js", "jse", "hta", "msi", "pif", "com"];
+pub const DANGEROUS_EXEC_EXTS: &[&str] = &[
+    "exe", "scr", "bat", "cmd", "ps1", "vbs", "js", "jse", "hta", "msi", "pif", "com",
+];
 
 // Ekstensi media/font/model besar yang wajar melebihi batas 5 MB.
 pub const LARGE_ASSET_EXTS: &[&str] = &[
-    "png", "jpg", "jpeg", "gif", "webp", "svg", "ico", "bmp", "tiff",
-    "mp4", "mov", "avi", "mkv", "webm", "mp3", "wav", "ogg", "flac",
-    "pdf", "woff", "woff2", "ttf", "otf", "eot",
-    "safetensors", "gguf", "onnx", "pt", "pth", "parquet", "csv",
+    "png",
+    "jpg",
+    "jpeg",
+    "gif",
+    "webp",
+    "svg",
+    "ico",
+    "bmp",
+    "tiff",
+    "mp4",
+    "mov",
+    "avi",
+    "mkv",
+    "webm",
+    "mp3",
+    "wav",
+    "ogg",
+    "flac",
+    "pdf",
+    "woff",
+    "woff2",
+    "ttf",
+    "otf",
+    "eot",
+    "safetensors",
+    "gguf",
+    "onnx",
+    "pt",
+    "pth",
+    "parquet",
+    "csv",
 ];
 
 // Wrapper build umum yang aman dan sering ada di repositori Java/Maven/Gradle.

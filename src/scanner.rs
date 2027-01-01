@@ -57,20 +57,40 @@ pub fn scan_text_file(path: &str, text: &str, compiled: &[Regex]) -> Vec<Value> 
     let is_min = is_minified_or_vendor_path(&lower);
     let is_test_or_doc = is_test_or_doc_path(&lower);
     let mut found = Vec::new();
+    let ext = base.rsplit_once('.').map_or("", |x| x.1);
+    let is_doc = matches!(ext, "md" | "markdown" | "rst" | "txt" | "adoc");
+    let is_script = matches!(ext, "sh" | "bash" | "bat" | "cmd" | "ps1" | "vbs");
 
     for (rule, re) in RULES.iter().zip(compiled) {
         if !rule_applies(rule.exts, &lower, base) {
             continue;
         }
-        if rule.skip_minified && is_min {
+        let critical = rule.severity == "critical";
+        if rule.skip_minified && is_min && !critical {
             continue;
         }
+        // Folder test/docs: dokumen dilewati, script tetap penuh, kode lain turun jadi peringatan.
+        let mut downgrade = false;
         if rule.skip_docs_or_tests && is_test_or_doc {
-            continue;
+            if is_doc || (!is_script && !critical) {
+                continue;
+            }
+            downgrade = !is_script;
         }
 
         let mut first_hit: Option<(usize, String)> = None;
         let mut hit_count = 0usize;
+
+        // Untuk aturan berbasis pemanggilan fungsi, abaikan teks di komentar dan string.
+        let code = if matches!(
+            rule.id,
+            "DYNAMIC_EXEC" | "SUBPROCESS_SHELL" | "TROJAN_INJECT"
+        ) {
+            crate::ast::code_only(&lower, text)
+        } else {
+            None
+        };
+        let code_lines: Option<Vec<&str>> = code.as_deref().map(|c| c.lines().collect());
 
         for (n, line) in text.lines().enumerate() {
             if rule.skip_comments && is_comment_line(line, &lower) {
@@ -79,7 +99,12 @@ pub fn scan_text_file(path: &str, text: &str, compiled: &[Regex]) -> Vec<Value> 
             let is_match = if rule.id == "BASE64_OBF" {
                 is_suspicious_base64_line(line, re)
             } else {
-                re.is_match(line)
+                re.is_match(
+                    code_lines
+                        .as_ref()
+                        .and_then(|c| c.get(n).copied())
+                        .unwrap_or(line),
+                )
             };
             if is_match {
                 hit_count += 1;
@@ -100,8 +125,8 @@ pub fn scan_text_file(path: &str, text: &str, compiled: &[Regex]) -> Vec<Value> 
                 rule.name,
                 rule.category,
                 rule.confidence,
-                rule.severity,
-                rule.weight,
+                if downgrade { "warning" } else { rule.severity },
+                if downgrade { 20 } else { rule.weight },
                 line_no,
                 hit_count,
                 &snippet,
@@ -110,7 +135,7 @@ pub fn scan_text_file(path: &str, text: &str, compiled: &[Regex]) -> Vec<Value> 
         }
     }
 
-    if !found.iter().any(|f| f["ruleId"] == "PY_REV_SHELL") && !is_test_or_doc {
+    if !found.iter().any(|f| f["ruleId"] == "PY_REV_SHELL") {
         if let Some((line_no, snippet)) = has_socket_rev_shell_combo(text, &lower) {
             found.push(finding(
                 "PY_REV_SHELL",
@@ -130,23 +155,18 @@ pub fn scan_text_file(path: &str, text: &str, compiled: &[Regex]) -> Vec<Value> 
     found
 }
 
-fn add_capped_scores(rule_scores: &mut HashMap<String, u64>, findings: &[Value]) {
+/// Satu aturan dihitung sekali, memakai bobot tertingginya.
+fn record_weights(rule_scores: &mut HashMap<String, u64>, findings: &[Value]) {
     for f in findings {
         let id = f["ruleId"].as_str().unwrap_or("").to_string();
-        let w = f["weight"].as_u64().unwrap_or(0);
-        let sev = f["severity"].as_str().unwrap_or("warning");
-        let cap = match id.as_str() {
-            "NOT_SCANNED_LARGE" => 10,
-            _ if sev == "critical" => w.saturating_mul(2),
-            _ => (w.saturating_mul(2)).min(24),
-        };
+        let weight = f["weight"].as_u64().unwrap_or(0);
         let entry = rule_scores.entry(id).or_insert(0);
-        *entry = (*entry + w).min(cap);
+        *entry = (*entry).max(weight);
     }
 }
 
-fn verdict_from_score(score: u64) -> &'static str {
-    if score >= 55 {
+pub fn verdict_from_score(score: u64) -> &'static str {
+    if score >= 70 {
         "DANGEROUS"
     } else if score >= 20 {
         "SUSPICIOUS"
@@ -158,7 +178,8 @@ fn verdict_from_score(score: u64) -> &'static str {
 pub fn scan_zip_with_deps(name: String, data: &[u8]) -> Result<ScanOutput, Fail> {
     let started = Instant::now();
     let compiled = compile_rules();
-    let mut zip = zip::ZipArchive::new(Cursor::new(data)).map_err(|_| fail("File ZIP rusak atau tidak valid"))?;
+    let mut zip = zip::ZipArchive::new(Cursor::new(data))
+        .map_err(|_| fail("File ZIP rusak atau tidak valid"))?;
     if zip.len() > MAX_COUNT {
         return Err(fail("Jumlah file terlalu banyak"));
     }
@@ -178,7 +199,12 @@ pub fn scan_zip_with_deps(name: String, data: &[u8]) -> Result<ScanOutput, Fail>
             if f.is_dir() {
                 continue;
             }
-            (f.name().to_string(), f.size(), f.compressed_size(), f.encrypted())
+            (
+                f.name().to_string(),
+                f.size(),
+                f.compressed_size(),
+                f.encrypted(),
+            )
         };
 
         let lower = path.to_lowercase();
@@ -189,7 +215,9 @@ pub fn scan_zip_with_deps(name: String, data: &[u8]) -> Result<ScanOutput, Fail>
 
         // Deteksi rasio kompresi ekstrem (indikasi zip bomb) sebelum ekstraksi.
         if size > 1024 * 1024 && compressed_size > 0 && size / compressed_size > MAX_RATIO {
-            return Err(fail("Terdeteksi rasio kompresi ekstrem (kemungkinan zip bomb)"));
+            return Err(fail(
+                "Terdeteksi rasio kompresi ekstrem (kemungkinan zip bomb)",
+            ));
         }
 
         unpacked = unpacked.saturating_add(size);
@@ -255,10 +283,15 @@ pub fn scan_zip_with_deps(name: String, data: &[u8]) -> Result<ScanOutput, Fail>
             ));
         }
 
+        let limit = if crate::documents::is_document(ext) {
+            25 * 1024 * 1024
+        } else {
+            MAX_FILE
+        };
         let mut bytes = Vec::new();
         let read_ok = !encrypted
             && match zip.by_index(i) {
-                Ok(f) => f.take(MAX_FILE + 1).read_to_end(&mut bytes).is_ok(),
+                Ok(f) => f.take(limit + 1).read_to_end(&mut bytes).is_ok(),
                 Err(_) => false,
             };
 
@@ -277,7 +310,7 @@ pub fn scan_zip_with_deps(name: String, data: &[u8]) -> Result<ScanOutput, Fail>
                 &path,
                 "File berpassword atau rusak.",
             ));
-        } else if bytes.len() as u64 > MAX_FILE {
+        } else if bytes.len() as u64 > limit {
             skipped_files += 1;
             if !LARGE_ASSET_EXTS.contains(&ext) {
                 found.push(finding(
@@ -295,6 +328,35 @@ pub fn scan_zip_with_deps(name: String, data: &[u8]) -> Result<ScanOutput, Fail>
             }
         } else {
             scanned_files += 1;
+            if matches!(ext, "png" | "jpg" | "jpeg" | "gif") {
+                for text in crate::qr::decode(&bytes) {
+                    let reasons = crate::qr::link_warnings(&text);
+                    let (id, name, weight, desc) = if reasons.is_empty() {
+                        (
+                            "QR_CONTENT",
+                            "Isi Kode QR",
+                            0,
+                            "Pastikan Anda mengenal tujuannya sebelum membuka atau membayar."
+                                .to_string(),
+                        )
+                    } else {
+                        (
+                            "QR_SUSPICIOUS",
+                            "Link QR Mencurigakan",
+                            25,
+                            format!("Perhatian: {}.", reasons.join(", ")),
+                        )
+                    };
+                    found.push(finding(
+                        id, name, "qr", "medium", "warning", weight, 0, 1, &text, &desc,
+                    ));
+                }
+            }
+            for (id, name, sev, weight, desc) in crate::documents::inspect(ext, &bytes) {
+                found.push(finding(
+                    id, name, "document", "medium", sev, weight, 0, 1, &path, desc,
+                ));
+            }
             if let Some(kind) = detect_spoofed_executable(ext, &bytes) {
                 found.push(finding(
                     "SPOOFED_EXTENSION",
@@ -321,7 +383,7 @@ pub fn scan_zip_with_deps(name: String, data: &[u8]) -> Result<ScanOutput, Fail>
             *categories.entry(cat).or_insert(0) += 1;
         }
         total_findings += found.len();
-        add_capped_scores(&mut rule_scores, &found);
+        record_weights(&mut rule_scores, &found);
 
         let severity = if found.iter().any(|f| f["severity"] == "critical") {
             "critical"
@@ -340,8 +402,11 @@ pub fn scan_zip_with_deps(name: String, data: &[u8]) -> Result<ScanOutput, Fail>
         }));
     }
 
-    let score: u64 = rule_scores.values().sum::<u64>().min(100);
-    let sha: String = Sha256::digest(data).iter().map(|b| format!("{b:02x}")).collect();
+    let score = crate::scoring::score(rule_scores.values().copied());
+    let sha: String = Sha256::digest(data)
+        .iter()
+        .map(|b| format!("{b:02x}"))
+        .collect();
     let critical_files = files.iter().filter(|f| f["severity"] == "critical").count();
     let warning_files = files.iter().filter(|f| f["severity"] == "warning").count();
     let clean_files = files.iter().filter(|f| f["severity"] == "clean").count();
@@ -375,7 +440,11 @@ pub fn scan_zip_with_deps(name: String, data: &[u8]) -> Result<ScanOutput, Fail>
         "files": files,
     });
 
-    Ok(ScanOutput { report, packages, sha256: sha })
+    Ok(ScanOutput {
+        report,
+        packages,
+        sha256: sha,
+    })
 }
 
 #[cfg(test)]

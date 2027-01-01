@@ -22,8 +22,17 @@ pub fn is_git_metadata(lower: &str) -> bool {
 }
 
 pub fn is_minified_or_vendor_path(lower: &str) -> bool {
-    has_path_segment(lower, &["node_modules", "vendor", "dist", "build", ".next", "third_party"])
-        || lower.ends_with(".min.js")
+    has_path_segment(
+        lower,
+        &[
+            "node_modules",
+            "vendor",
+            "dist",
+            "build",
+            ".next",
+            "third_party",
+        ],
+    ) || lower.ends_with(".min.js")
         || lower.ends_with(".min.css")
         || lower.ends_with(".bundle.js")
         || lower.ends_with(".chunk.js")
@@ -34,8 +43,21 @@ pub fn is_test_or_doc_path(lower: &str) -> bool {
     let base = lower.rsplit('/').next().unwrap_or("");
     has_path_segment(
         lower,
-        &["test", "tests", "__tests__", "spec", "specs", "docs", "doc", "examples", "example", "fixtures"],
-    ) || base.contains(".test.")
+        &[
+            "test",
+            "tests",
+            "__tests__",
+            "spec",
+            "specs",
+            "docs",
+            "doc",
+            "examples",
+            "example",
+            "fixtures",
+        ],
+    ) || base == "tests.rs"
+        || base.ends_with("_test.rs")
+        || base.contains(".test.")
         || base.contains(".spec.")
         || base.ends_with("_test.py")
         || base.ends_with("_test.go")
@@ -49,7 +71,12 @@ pub fn is_comment_line(line: &str, lower_path: &str) -> bool {
     if t.is_empty() {
         return false;
     }
-    if t.starts_with("/*") || t.starts_with("* ") || t == "*" || t.starts_with("*/") || t.starts_with("<!--") {
+    if t.starts_with("/*")
+        || t.starts_with("* ")
+        || t == "*"
+        || t.starts_with("*/")
+        || t.starts_with("<!--")
+    {
         return true;
     }
     let ext = lower_path.rsplit_once('.').map(|(_, e)| e).unwrap_or("");
@@ -61,7 +88,10 @@ pub fn is_comment_line(line: &str, lower_path: &str) -> bool {
             let tl = t.to_ascii_lowercase();
             t.starts_with("::") || tl.starts_with("rem ") || tl == "rem"
         }
-        _ => t.starts_with('#') && (lower_path.ends_with("dockerfile") || lower_path.ends_with("makefile")),
+        _ => {
+            t.starts_with('#')
+                && (lower_path.ends_with("dockerfile") || lower_path.ends_with("makefile"))
+        }
     }
 }
 
@@ -88,8 +118,15 @@ pub fn shannon_entropy(s: &str) -> f64 {
 pub fn is_suspicious_base64_line(line: &str, re: &Regex) -> bool {
     let lower = line.to_ascii_lowercase();
     const SAFE_MARKERS: &[&str] = &[
-        "data:image/", "data:font/", "data:audio/", "data:video/",
-        "-----begin ", "integrity=", "sha512-", "sha384-", "sha256-",
+        "data:image/",
+        "data:font/",
+        "data:audio/",
+        "data:video/",
+        "-----begin ",
+        "integrity=",
+        "sha512-",
+        "sha384-",
+        "sha256-",
     ];
     if SAFE_MARKERS.iter().any(|m| lower.contains(m)) {
         return false;
@@ -183,21 +220,43 @@ pub fn has_socket_rev_shell_combo(text: &str, lower_path: &str) -> Option<(usize
         return None;
     }
     let shell_indicators: &[&str] = if is_py {
-        &["subprocess.Popen", "subprocess.call", "subprocess.run", "/bin/sh", "/bin/bash", "cmd.exe"]
+        &[
+            "subprocess.Popen",
+            "subprocess.call",
+            "subprocess.run",
+            "/bin/sh",
+            "/bin/bash",
+            "cmd.exe",
+        ]
     } else {
-        &["proc_open(", "shell_exec(", "passthru(", "/bin/sh", "/bin/bash", "cmd.exe"]
+        &[
+            "proc_open(",
+            "shell_exec(",
+            "passthru(",
+            "/bin/sh",
+            "/bin/bash",
+            "cmd.exe",
+        ]
     };
     let lower = text.to_ascii_lowercase();
-    let has_shell = shell_indicators.iter().any(|k| lower.contains(&k.to_ascii_lowercase()));
+    let has_shell = shell_indicators
+        .iter()
+        .any(|k| lower.contains(&k.to_ascii_lowercase()));
     let has_redirect = if is_py {
         lower.contains("dup2(") || lower.contains("fileno(") || lower.contains("pty.spawn")
     } else {
         lower.contains("exec(") || lower.contains("proc_open(") || lower.contains("popen(")
     };
     if has_shell && has_redirect {
-        let needle = if is_py { "socket.socket(" } else { "fsockopen(" };
+        let needle = if is_py {
+            "socket.socket("
+        } else {
+            "fsockopen("
+        };
         if let Some((n, line)) = text.lines().enumerate().find(|(_, l)| {
-            !is_comment_line(l, lower_path) && l.to_ascii_lowercase().contains(&needle.to_ascii_lowercase())
+            !is_comment_line(l, lower_path)
+                && l.to_ascii_lowercase()
+                    .contains(&needle.to_ascii_lowercase())
         }) {
             return Some((n + 1, line.trim().to_string()));
         }
@@ -206,6 +265,11 @@ pub fn has_socket_rev_shell_combo(text: &str, lower_path: &str) -> Option<(usize
 }
 
 pub fn rule_applies(exts: &str, lower: &str, base: &str) -> bool {
-    exts.split(' ')
-        .any(|e| if e.starts_with('.') { lower.ends_with(e) } else { base == e })
+    exts.split(' ').any(|e| {
+        if e.starts_with('.') {
+            lower.ends_with(e)
+        } else {
+            base == e
+        }
+    })
 }

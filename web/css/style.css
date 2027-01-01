@@ -201,3 +201,77 @@ html[data-mode="dark"] .badge-danger { color: #f87171; }
 ::-webkit-scrollbar { width: 7px; height: 7px; }
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 999px; }
+
+html.theme-transitioning *,
+html.theme-transitioning *::before,
+html.theme-transitioning *::after {
+  transition-property: color, background-color, border-color, box-shadow, fill, stroke !important;
+  transition-duration: 420ms !important;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+
+#modeToggleBtn {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+#modeToggleBtn::after {
+  content: '';
+  position: absolute;
+  inset: 2px;
+  border-radius: inherit;
+  background: radial-gradient(circle, var(--accent-soft), transparent 74%);
+  opacity: 0;
+  transform: scale(0.35);
+  pointer-events: none;
+}
+#modeToggleBtn.mode-toggle-animate::after {
+  animation: modeToggleGlow 560ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+#modeToggleBtn.mode-toggle-animate #modeIcon {
+  animation: modeIconTurn 560ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes modeToggleGlow {
+  0% { opacity: 0; transform: scale(0.35); }
+  35% { opacity: 1; }
+  100% { opacity: 0; transform: scale(1.5); }
+}
+@keyframes modeIconTurn {
+  0% { opacity: 0.35; transform: rotate(-75deg) scale(0.72); }
+  72% { opacity: 1; transform: rotate(12deg) scale(1.12); }
+  100% { opacity: 1; transform: rotate(0) scale(1); }
+}
+
+@supports (view-transition-name: root) {
+  ::view-transition-old(root) {
+    animation: none;
+  }
+  ::view-transition-new(root) {
+    animation: themeWipe 680ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+}
+
+@keyframes themeWipe {
+  from {
+    clip-path: circle(0 at var(--theme-wipe-x, 50%) var(--theme-wipe-y, 50%));
+  }
+  to {
+    clip-path: circle(var(--theme-wipe-radius, 150vmax) at var(--theme-wipe-x, 50%) var(--theme-wipe-y, 50%));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.theme-transitioning *,
+  html.theme-transitioning *::before,
+  html.theme-transitioning *::after {
+    transition-duration: 0.01ms !important;
+  }
+  #modeToggleBtn.mode-toggle-animate::after,
+  #modeToggleBtn.mode-toggle-animate #modeIcon {
+    animation-duration: 0.01ms !important;
+  }
+  ::view-transition-new(root) {
+    animation-duration: 0.01ms !important;
+  }
+}

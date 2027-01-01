@@ -17,6 +17,19 @@ Dokumen ini menjelaskan lapisan keamanan yang tersedia di **RepoCheckMe**, cara 
 | **Antrean Job Async** | `src/jobs.rs` (`/api/v1/jobs/*`, batas 2 job paralel) | Aktif bawaan |
 | **Sandbox Container** | `Dockerfile` + `docker-compose.yml` (`non-root`, `read_only`, `cap_drop: ALL`, siap `runsc`/gVisor) | Siap dipakai |
 
+Docker memperbarui database ClamAV saat container mulai dan menjalankan updater
+berkala. Database disimpan di volume `clamav_db`. Jika pembaruan awal gagal,
+container menolak berjalan; jangan menonaktifkan pemeriksaan itu untuk mengubah
+hasil scan parsial menjadi seolah-olah lengkap. Saat menjalankan `cargo run`
+langsung di host, pasang ClamAV dan perbarui signature secara terpisah.
+
+RepoCheckMe menampilkan status cakupan scan. Hasil `SAFE` hanya berarti tidak
+ada temuan dari pemeriksaan yang berhasil dijalankan; status `Pemeriksaan
+Terbatas` berarti ClamAV tidak tersedia atau ada file yang dilewati. Tidak ada
+hasil pemindaian statis yang menjamin file bebas dari seluruh malware.
+Umur signature diperiksa dari versi ClamAV; jika lebih dari 48 jam atau tanggal
+database tidak dapat diverifikasi, hasil berisiko rendah ditandai terbatas.
+
 ## Keamanan Supply-Chain (Kunci Versi & Verifikasi Checksum)
 
 Setiap kali menambahkan binary keamanan eksternal (`yr`, `gitleaks`, `osv-scanner`, `clamscan`, `semgrep`), **selalu**:

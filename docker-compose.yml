@@ -8,13 +8,19 @@ services:
       - "127.0.0.1:8000:8000"
     environment:
       - BIND_ADDR=0.0.0.0:8000
+      - CLAMAV_TIMEOUT_SECS=${CLAMAV_TIMEOUT_SECS:-180}
+      - ADMIN_TOKEN=${ADMIN_TOKEN:-}
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY:-}
+      - URLHAUS_AUTH_KEY=${URLHAUS_AUTH_KEY:-}
       # Isi di shell / file .env (jangan commit API key ke Git)
       - VIRUSTOTAL_API_KEY=${VIRUSTOTAL_API_KEY:-}
     # Aktifkan baris di bawah jika host sudah memasang runtime gVisor (`runsc`):
     # runtime: runsc
     read_only: true
     tmpfs:
-      - /tmp:noexec,nosuid,size=128m
+      - /tmp:noexec,nosuid,size=256m
+    volumes:
+      - clamav_db:/var/lib/clamav
     cap_drop:
       - ALL
     security_opt:
@@ -23,5 +29,8 @@ services:
       resources:
         limits:
           cpus: "1.0"
-          memory: 512M
+          memory: 3G
     restart: unless-stopped
+
+volumes:
+  clamav_db:

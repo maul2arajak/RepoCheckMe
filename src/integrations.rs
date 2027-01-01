@@ -64,13 +64,17 @@ pub async fn check_virustotal_hash(sha256: &str) -> Value {
         .build()
     {
         Ok(c) => c,
-        Err(_) => return json!({ "status": "offline", "message": "Gagal membuat koneksi VirusTotal." }),
+        Err(_) => {
+            return json!({ "status": "offline", "message": "Gagal membuat koneksi VirusTotal." })
+        }
     };
 
     let url = format!("https://www.virustotal.com/api/v3/files/{sha256}");
     let res = match client.get(url).header("x-apikey", api_key).send().await {
         Ok(r) => r,
-        Err(_) => return json!({ "status": "offline", "message": "Tidak bisa menghubungi VirusTotal API." }),
+        Err(_) => {
+            return json!({ "status": "offline", "message": "Tidak bisa menghubungi VirusTotal API." })
+        }
     };
 
     if res.status() == reqwest::StatusCode::NOT_FOUND {
@@ -117,13 +121,17 @@ pub async fn check_openssf_scorecard(owner: &str, repo: &str) -> Value {
         .build()
     {
         Ok(c) => c,
-        Err(_) => return json!({ "status": "offline", "message": "Gagal membuat koneksi Scorecard." }),
+        Err(_) => {
+            return json!({ "status": "offline", "message": "Gagal membuat koneksi Scorecard." })
+        }
     };
 
     let url = format!("https://api.securityscorecards.dev/projects/github.com/{owner}/{repo}");
     let res = match client.get(url).send().await {
         Ok(r) => r,
-        Err(_) => return json!({ "status": "offline", "message": "Tidak bisa menghubungi OpenSSF Scorecard API." }),
+        Err(_) => {
+            return json!({ "status": "offline", "message": "Tidak bisa menghubungi OpenSSF Scorecard API." })
+        }
     };
 
     if res.status() == reqwest::StatusCode::NOT_FOUND {
@@ -167,4 +175,36 @@ pub async fn check_openssf_scorecard(owner: &str, repo: &str) -> Value {
         "date": date,
         "checks": checks,
     })
+}
+
+/// Cek link di URLhaus. Aktif hanya jika URLHAUS_AUTH_KEY diisi. `None` berarti tidak dicek.
+pub async fn check_urlhaus(link: &str) -> Option<bool> {
+    let key = std::env::var("URLHAUS_AUTH_KEY")
+        .ok()
+        .filter(|k| !k.is_empty())?;
+    let client = reqwest::Client::builder()
+        .timeout(Duration::from_secs(8))
+        .build()
+        .ok()?;
+    // Body form-urlencoded disusun lewat Url agar karakter khusus ter-encode.
+    let mut encoder = reqwest::Url::parse("http://x/").ok()?;
+    encoder.query_pairs_mut().append_pair("url", link);
+    let body: Value = client
+        .post("https://urlhaus-api.abuse.ch/v1/url/")
+        .header("Auth-Key", key)
+        .header("Content-Type", "application/x-www-form-urlencoded")
+        .body(encoder.query().unwrap_or("").to_string())
+        .send()
+        .await
+        .ok()?
+        .error_for_status()
+        .ok()?
+        .json()
+        .await
+        .ok()?;
+    match body["query_status"].as_str() {
+        Some("ok") => Some(true),
+        Some("no_results") => Some(false),
+        _ => None,
+    }
 }

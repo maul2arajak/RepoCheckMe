@@ -3,6 +3,7 @@ let currentReport = null;
 let activeFilter = 'all';
 let selectedFilePath = null;
 let scanHistory = [];
+let selectedHistoryIds = new Set();
 let riskChartInstance = null;
 
 let themeState = { mode: 'light', accent: 'zinc' };
@@ -16,86 +17,58 @@ try {
 // ---------- CONTOH DOKUMENTASI API ----------
 const API_SNIPPETS = {
   upload: {
-    title: 'POST /api/v1/scan/zip — cURL & JSON Response',
-    code: `# Upload file ZIP via cURL
-curl -X POST https://api.repocheckme.app/api/v1/scan/zip \\
-  -H "X-API-Key: rcm_live_example_key" \\
-  -F "file=@sample-repo.zip"
+    titleKey: 'apiTitleUpload',
+    code: {
+      id: `curl -F "file=@sample-repo.zip" http://127.0.0.1:8000/api/v1/scan/zip
 
-# Contoh Response JSON
+# Bentuk respons (diringkas, nilai hanya contoh)
 {
-  "job_id": "scan_8f3a1c29",
   "filename": "sample-repo.zip",
-  "sha256": "e3b0c44298fc1c149afbf4c8996fb924...",
-  "risk_score": 82,
-  "verdict": "DANGEROUS",
-  "engines": {
-    "static_ast": "flagged (2 critical)",
-    "yara_rules": "matched: py_reverse_shell",
-    "clamav": "OK",
-    "virustotal_v3": "3/72 vendors flagged"
-  },
-  "summary": {
-    "total_files": 14,
-    "critical": 2,
-    "warning": 1,
-    "clean": 11
-  }
+  "risk_score": 40,
+  "verdict": "SUSPICIOUS",
+  "total_files": 1,
+  "files": [ { "path": "run.sh", "severity": "critical", "findings": [ ... ] } ],
+  "engines": { "clamav": { "status": "not_installed" }, ... }
+}`,
+      en: `curl -F "file=@sample-repo.zip" http://127.0.0.1:8000/api/v1/scan/zip
+
+# Summarized response shape; values are examples
+{
+  "filename": "sample-repo.zip",
+  "risk_score": 40,
+  "verdict": "SUSPICIOUS",
+  "total_files": 1,
+  "files": [ { "path": "run.sh", "severity": "critical", "findings": [ ... ] } ],
+  "engines": { "clamav": { "status": "not_installed" }, ... }
 }`
+    }
   },
   github: {
-    title: 'POST /api/v1/scan/github — Scan dari URL Repository',
-    code: `# Kirim URL repo GitHub
-curl -X POST https://api.repocheckme.app/api/v1/scan/github \\
-  -H "Content-Type: application/json" \\
-  -d '{
-    "repo_url": "https://github.com/owner/project",
-    "branch": "main",
-    "deep_scan": true
-  }'
+    titleKey: 'apiTitleGithub',
+    code: {
+      id: `curl -H "Content-Type: application/json" \\
+  -d '{"repo_url": "https://github.com/owner/project", "branch": "main"}' \\
+  http://127.0.0.1:8000/api/v1/scan/github
 
-# Alur di Backend:
-# 1. Validasi domain hanya github.com
-# 2. Unduh /archive/refs/heads/{branch}.zip di Docker sandbox
-# 3. Jalankan static scan + YARA + ClamAV + VirusTotal API
-# 4. Hapus file sementara & kembalikan JSON hasil`
+# Repo publik diunduh dari codeload.github.com (maksimal 25 MB).`,
+      en: `curl -H "Content-Type: application/json" \\
+  -d '{"repo_url": "https://github.com/owner/project", "branch": "main"}' \\
+  http://127.0.0.1:8000/api/v1/scan/github
+
+# Public repositories are downloaded from codeload.github.com (max 25 MB).`
+    }
   },
   fastapi: {
-    title: 'main.py — FastAPI Starter',
-    code: `from fastapi import FastAPI, UploadFile, File, HTTPException
-from fastapi.middleware.cors import CORSMiddleware
-import hashlib, io, re, zipfile
-
-app = FastAPI(title="RepoCheckMe API", version="1.0.0")
-app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
-
-SUSPICIOUS = [
-    ("CRITICAL", "Reverse Shell", r"(socket\\.socket|pty\\.spawn|/bin/bash -i)"),
-    ("CRITICAL", "Dropper curl|sh", r"(curl|wget).*\\|\\s*(sh|bash)"),
-    ("WARNING", "Subprocess Shell", r"subprocess\\.(Popen|run).*shell=True"),
-]
-
-@app.post("/api/v1/scan/zip")
-async def scan_zip(file: UploadFile = File(...)):
-    if not file.filename.endswith(".zip"):
-        raise HTTPException(400, "Hanya menerima file .zip")
-    data = await file.read()
-    if len(data) > 25 * 1024 * 1024:
-        raise HTTPException(413, "Ukuran maksimal 25 MB")
-
-    sha256 = hashlib.sha256(data).hexdigest()
-    findings = []
-
-    with zipfile.ZipFile(io.BytesIO(data)) as zf:
-        for info in zf.infolist():
-            if info.is_dir() or ".." in info.filename:
-                continue  # Cegah Zip Slip
-            content = zf.read(info).decode("utf-8", errors="ignore")
-            for sev, label, pattern in SUSPICIOUS:
-                if re.search(pattern, content, re.I):
-                    findings.append({"file": info.filename, "severity": sev, "rule": label})
-
-    score = min(100, sum(35 if f["severity"] == "CRITICAL" else 15 for f in findings))
-    return {"filename": file.filename, "sha256": sha256, "risk_score": score, "findings": findings}`
+    titleKey: 'apiTitleLocal',
+    code: {
+      id: `git clone https://github.com/maul2arajak/RepoCheckMe.git
+cd RepoCheckMe
+cargo run
+# buka http://127.0.0.1:8000`,
+      en: `git clone https://github.com/maul2arajak/RepoCheckMe.git
+cd RepoCheckMe
+cargo run
+# open http://127.0.0.1:8000`
+    }
   }
 };

@@ -29,42 +29,44 @@
 
   <!-- Navbar -->
   <header class="sticky top-0 z-40 theme-header">
-    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
-      <div class="flex items-center gap-4 sm:gap-6 min-w-0">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 min-h-14 h-auto flex flex-wrap items-center gap-x-3 gap-y-1 py-2 sm:h-14 sm:flex-nowrap sm:justify-between sm:gap-3 sm:py-0">
         <button id="brandBtn" class="flex items-center gap-2 text-left focus:outline-none shrink-0">
           <img src="/assets/logo.png" alt="Logo RepoCheckMe" class="w-8 h-8 rounded-lg border border-theme object-cover" />
           <span class="font-semibold text-main tracking-tight text-sm">RepoCheckMe</span>
         </button>
 
-        <nav class="flex items-center gap-1" aria-label="Navigasi utama">
-          <button data-tab="scanner" class="nav-tab px-2.5 sm:px-3 py-1.5 rounded-md text-xs font-medium transition-colors nav-tab-active">
+        <nav class="order-3 flex w-full items-center gap-1 sm:order-2 sm:w-auto" aria-label="Navigasi utama" data-i18n-aria-label="mainNavigation">
+          <button data-tab="scanner" data-i18n="navScanner" class="nav-tab flex-1 text-center sm:flex-none px-2.5 sm:px-3 py-1.5 rounded-md text-xs font-medium transition-colors nav-tab-active">
             Scanner
           </button>
-          <button data-tab="api" class="nav-tab px-2.5 sm:px-3 py-1.5 rounded-md text-xs font-medium transition-colors nav-tab-idle">
+          <button data-tab="api" data-i18n="navApi" class="nav-tab flex-1 text-center sm:flex-none px-2.5 sm:px-3 py-1.5 rounded-md text-xs font-medium transition-colors nav-tab-idle">
             API &amp; Stack
           </button>
-          <button data-tab="history" class="nav-tab px-2.5 sm:px-3 py-1.5 rounded-md text-xs font-medium transition-colors nav-tab-idle inline-flex items-center gap-1.5">
-            <span>Riwayat</span>
+          <button data-tab="history" class="nav-tab flex-1 justify-center sm:flex-none px-2.5 sm:px-3 py-1.5 rounded-md text-xs font-medium transition-colors nav-tab-idle inline-flex items-center gap-1.5">
+            <span data-i18n="navHistory">Riwayat</span>
             <span id="historyBadge" class="px-1.5 py-0.5 rounded surface-muted text-sub font-mono text-[10px] leading-none">0</span>
           </button>
         </nav>
-      </div>
 
       <!-- Theme Picker -->
-      <div class="flex items-center gap-2 shrink-0">
-        <div class="hidden sm:flex items-center gap-1.5 px-2 py-1.5 rounded-full border border-theme card" title="Pilih warna tema">
-          <button class="swatch-btn swatch-active" data-accent-pick="zinc" style="background:#18181b;" aria-label="Tema Mono"></button>
-          <button class="swatch-btn" data-accent-pick="blue" style="background:#2563eb;" aria-label="Tema Biru"></button>
-          <button class="swatch-btn" data-accent-pick="emerald" style="background:#059669;" aria-label="Tema Hijau"></button>
-          <button class="swatch-btn" data-accent-pick="violet" style="background:#6d28d9;" aria-label="Tema Ungu"></button>
-          <button class="swatch-btn" data-accent-pick="amber" style="background:#d97706;" aria-label="Tema Amber"></button>
+      <div class="order-2 ml-auto flex items-center gap-2 shrink-0 sm:order-3">
+        <div class="flex items-center gap-0.5 p-0.5 rounded-md border border-theme card" role="group" aria-label="Pilih bahasa" data-i18n-aria-label="languageSelector">
+          <button type="button" data-language="id" class="language-choice px-2 py-1 rounded text-[10px] font-semibold btn-accent" aria-pressed="true" title="Pilih bahasa" data-i18n-title="languageSelector">ID</button>
+          <button type="button" data-language="en" class="language-choice px-2 py-1 rounded text-[10px] font-semibold btn-secondary" aria-pressed="false" title="Pilih bahasa" data-i18n-title="languageSelector">EN</button>
+        </div>
+        <div class="hidden sm:flex items-center gap-1.5 px-2 py-1.5 rounded-full border border-theme card" title="Pilih warna tema" data-i18n-title="themeColor">
+          <button class="swatch-btn swatch-active" data-accent-pick="zinc" style="background:#18181b;" aria-label="Tema Mono" data-i18n-aria-label="themeMono"></button>
+          <button class="swatch-btn" data-accent-pick="blue" style="background:#2563eb;" aria-label="Tema Biru" data-i18n-aria-label="themeBlue"></button>
+          <button class="swatch-btn" data-accent-pick="emerald" style="background:#059669;" aria-label="Tema Hijau" data-i18n-aria-label="themeGreen"></button>
+          <button class="swatch-btn" data-accent-pick="violet" style="background:#6d28d9;" aria-label="Tema Ungu" data-i18n-aria-label="themePurple"></button>
+          <button class="swatch-btn" data-accent-pick="amber" style="background:#d97706;" aria-label="Tema Amber" data-i18n-aria-label="themeAmber"></button>
         </div>
 
-        <button id="themePopoverBtn" class="sm:hidden p-2 rounded-md btn-secondary" aria-label="Pilih warna tema" title="Warna tema">
+        <button id="themePopoverBtn" class="sm:hidden p-2 rounded-md btn-secondary" aria-label="Pilih warna tema" title="Warna tema" data-i18n-aria-label="themeColor" data-i18n-title="themeColor">
           <i data-lucide="palette" class="w-4 h-4"></i>
         </button>
 
-        <button id="modeToggleBtn" class="p-2 rounded-md btn-secondary" aria-label="Ganti mode terang atau gelap" title="Mode terang / gelap">
+        <button id="modeToggleBtn" class="p-2 rounded-md btn-secondary" aria-label="Ganti mode terang atau gelap" title="Mode terang / gelap" data-i18n-aria-label="themeMode" data-i18n-title="themeMode">
           <i id="modeIcon" data-lucide="moon" class="w-4 h-4"></i>
         </button>
       </div>
@@ -72,13 +74,13 @@
 
     <!-- Mobile Accent Picker Row -->
     <div id="mobileThemeBar" class="hidden sm:hidden border-t border-theme px-4 py-2.5 flex items-center justify-between gap-2 card rounded-none border-x-0 border-b-0">
-      <span class="text-[11px] font-medium text-sub">Warna Tema</span>
+      <span class="text-[11px] font-medium text-sub" data-i18n="themeColor">Warna Tema</span>
       <div class="flex items-center gap-2.5">
-        <button class="swatch-btn swatch-active" data-accent-pick="zinc" style="background:#18181b;" aria-label="Tema Mono"></button>
-        <button class="swatch-btn" data-accent-pick="blue" style="background:#2563eb;" aria-label="Tema Biru"></button>
-        <button class="swatch-btn" data-accent-pick="emerald" style="background:#059669;" aria-label="Tema Hijau"></button>
-        <button class="swatch-btn" data-accent-pick="violet" style="background:#6d28d9;" aria-label="Tema Ungu"></button>
-        <button class="swatch-btn" data-accent-pick="amber" style="background:#d97706;" aria-label="Tema Amber"></button>
+        <button class="swatch-btn swatch-active" data-accent-pick="zinc" style="background:#18181b;" aria-label="Tema Mono" data-i18n-aria-label="themeMono"></button>
+        <button class="swatch-btn" data-accent-pick="blue" style="background:#2563eb;" aria-label="Tema Biru" data-i18n-aria-label="themeBlue"></button>
+        <button class="swatch-btn" data-accent-pick="emerald" style="background:#059669;" aria-label="Tema Hijau" data-i18n-aria-label="themeGreen"></button>
+        <button class="swatch-btn" data-accent-pick="violet" style="background:#6d28d9;" aria-label="Tema Ungu" data-i18n-aria-label="themePurple"></button>
+        <button class="swatch-btn" data-accent-pick="amber" style="background:#d97706;" aria-label="Tema Amber" data-i18n-aria-label="themeAmber"></button>
       </div>
     </div>
   </header>
@@ -92,10 +94,10 @@
 
         <!-- Hero Header -->
         <div class="space-y-1.5">
-          <h1 class="text-2xl sm:text-[28px] font-semibold tracking-tight text-main">
-            Cek keamanan file ZIP GitHub
+          <h1 class="text-2xl sm:text-[28px] font-semibold tracking-tight text-main" data-i18n="heroTitle">
+            Cek keamanan file dan repo GitHub
           </h1>
-          <p class="text-sm text-sub max-w-2xl leading-relaxed">
+          <p class="text-sm text-sub max-w-2xl leading-relaxed" data-i18n="heroDescription" data-i18n-html>
             Periksa isi arsip <span class="font-mono text-main">.zip</span> sebelum diekstrak atau dijalankan. RepoCheckMe membaca setiap file kode untuk mencari pola malware, backdoor, dan executable asing langsung di server.
           </p>
         </div>
@@ -103,40 +105,33 @@
         <!-- Upload Dropzone -->
         <div class="space-y-3">
           <div id="dropzone" class="dropzone rounded-xl px-6 py-12 text-center cursor-pointer">
-            <input id="fileInput" type="file" accept=".zip,application/zip" class="hidden" />
+            <input id="fileInput" type="file" class="hidden" />
             <div class="flex flex-col items-center gap-3">
               <div class="w-11 h-11 rounded-lg surface-muted border border-theme flex items-center justify-center text-sub">
                 <i data-lucide="upload" class="w-5 h-5"></i>
               </div>
               <div class="space-y-1">
-                <p class="text-sm font-medium text-main">
-                  Tarik file <span class="font-mono">.zip</span> ke sini, atau <span class="underline underline-offset-4">pilih dari perangkat</span>
+                <p class="text-sm font-medium text-main" data-i18n="uploadPrompt" data-i18n-html>
+                  Tarik ZIP, PDF, Word, atau gambar ke sini, atau <span class="underline underline-offset-4">pilih dari perangkat</span>
                 </p>
-                <p class="text-xs text-muted">
+                <p class="text-xs text-muted" data-i18n="uploadLimit">
                   Maksimal 25 MB. File diproses di memori server tanpa dieksekusi.
                 </p>
               </div>
             </div>
           </div>
 
-          <!-- GitHub URL + Demo Controls -->
+          <!-- Scan a GitHub repository -->
           <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
             <div class="flex-1 flex items-center gap-2 input-wrap rounded-lg px-3 py-2 transition-colors">
               <i data-lucide="link-2" class="w-4 h-4 text-muted shrink-0"></i>
-              <input id="githubUrlInput" type="url" placeholder="https://github.com/pemilik/repo" class="w-full bg-transparent text-xs text-main placeholder:text-zinc-400 focus:outline-none font-mono" />
-              <button id="scanUrlBtn" class="shrink-0 px-2.5 py-1 rounded-md btn-accent text-[11px] font-medium">
-                Scan URL
-              </button>
-            </div>
-            <div class="flex items-center gap-2 shrink-0">
-              <button id="demoSafeBtn" class="flex-1 sm:flex-none px-3 py-2 rounded-lg text-xs font-medium btn-secondary">
-                Demo Aman
-              </button>
-              <button id="demoMalwareBtn" class="flex-1 sm:flex-none px-3 py-2 rounded-lg text-xs font-medium btn-secondary">
-                Demo Berbahaya
+              <input id="githubUrlInput" type="url" placeholder="https://github.com/pemilik/repo" data-i18n-placeholder="githubPlaceholder" class="w-full bg-transparent text-xs text-main placeholder:text-zinc-400 focus:outline-none font-mono" />
+              <button id="scanUrlBtn" data-i18n="runFullScan" class="shrink-0 px-3 py-2 rounded-md btn-accent text-xs font-semibold">
+                Run Scan Lengkap
               </button>
             </div>
           </div>
+          <p class="text-[11px] text-muted" data-i18n="githubHint">Masukkan URL repo GitHub publik. Pemindaian mencakup file di arsip repo sampai 25 MB dan maksimal 5.000 file; kode hanya dianalisis, tidak dijalankan.</p>
         </div>
 
         <!-- Scanning Progress -->
@@ -144,14 +139,14 @@
           <div class="flex items-center justify-between gap-3">
             <div class="flex items-center gap-2.5">
               <i data-lucide="loader-2" class="w-4 h-4 text-sub animate-spin"></i>
-              <span id="scanStepLabel" class="text-sm font-medium text-main">Memindai file...</span>
+              <span id="scanStepLabel" class="text-sm font-medium text-main" data-i18n="scanPreparing">Memindai file...</span>
             </div>
             <span id="scanPercent" class="text-xs font-mono font-medium text-sub">0%</span>
           </div>
           <div class="w-full h-1.5 rounded-full surface-muted overflow-hidden">
             <div id="scanProgressBar" class="h-full transition-all duration-150 rounded-full" style="width: 0%; background-color: var(--accent);"></div>
           </div>
-          <p id="scanCurrentFile" class="text-[11px] font-mono text-muted truncate">Menyiapkan arsip...</p>
+          <p id="scanCurrentFile" class="text-[11px] font-mono text-muted truncate" data-i18n="scanPreparingArchive">Menyiapkan arsip...</p>
         </div>
 
         <!-- Results Dashboard -->
@@ -161,15 +156,16 @@
           <div class="card rounded-xl p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
             <div class="space-y-2 min-w-0">
               <div class="flex flex-wrap items-center gap-2">
-                <span id="verdictBadge" class="px-2 py-0.5 rounded text-[11px] font-semibold uppercase tracking-wide border badge-safe">Status</span>
-                <span id="resultSourceTag" class="text-[11px] text-muted font-mono">Upload Lokal</span>
+                <span id="verdictBadge" class="px-2 py-0.5 rounded text-[11px] font-semibold uppercase tracking-wide border badge-safe" data-i18n="resultsStatus">Status</span>
+                <span id="resultSourceTag" class="text-[11px] text-muted font-mono" data-i18n="localUpload">Upload Lokal</span>
               </div>
               <h2 id="resultFileName" class="text-lg font-semibold text-main font-mono truncate">repo.zip</h2>
-              <p id="verdictSubtitle" class="text-xs sm:text-sm text-sub">Ringkasan pemeriksaan keamanan file arsip.</p>
+              <p id="verdictSubtitle" class="text-xs sm:text-sm text-sub" data-i18n="resultSummary">Ringkasan pemeriksaan keamanan file arsip.</p>
+              <div id="scanCoverageNotice" class="hidden rounded-lg p-3 finding-warn text-xs" role="status"></div>
               <div class="pt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] font-mono text-muted">
                 <span class="inline-flex items-center gap-1.5">
                   SHA-256 <span id="resultHash" class="text-main">...</span>
-                  <button id="copyHashBtn" title="Salin hash SHA-256" class="text-muted hover:text-main transition-colors">
+                  <button id="copyHashBtn" title="Salin hash SHA-256" data-i18n-title="copyHash" class="text-muted hover:text-main transition-colors">
                     <i data-lucide="copy" class="w-3 h-3"></i>
                   </button>
                 </span>
@@ -181,17 +177,22 @@
 
             <div class="flex sm:flex-col items-center sm:items-end justify-between sm:justify-center gap-3 pt-4 sm:pt-0 border-t sm:border-t-0 sm:border-l border-theme sm:pl-6 shrink-0">
               <div class="sm:text-right">
-                <span class="text-[11px] text-muted block">Skor Risiko</span>
+                <span class="text-[11px] text-muted block" data-i18n="riskScore">Skor Risiko</span>
                 <div class="flex items-baseline gap-0.5 sm:justify-end">
                   <span id="riskScoreValue" class="text-3xl font-bold font-mono tracking-tight text-main">0</span>
                   <span class="text-xs font-mono text-muted">/100</span>
                 </div>
-                <span id="riskScoreHint" class="text-[11px] text-muted">Rendah</span>
+                <span id="riskScoreHint" class="text-[11px] text-muted" data-i18n="riskLow">Rendah</span>
               </div>
-              <button id="exportJsonBtn" class="px-3 py-1.5 rounded-md btn-secondary text-xs font-medium inline-flex items-center gap-1.5">
-                <i data-lucide="download" class="w-3.5 h-3.5"></i>
-                Unduh JSON
-              </button>
+              <div class="flex flex-wrap justify-end gap-2">
+                <button id="exportJsonBtn" class="px-3 py-1.5 rounded-md btn-secondary text-xs font-medium inline-flex items-center gap-1.5">
+                  <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                  <span data-i18n="downloadJson">Unduh JSON</span>
+                </button>
+                <button id="exportHtmlBtn" data-i18n="exportHtml" class="px-3 py-1.5 rounded-md btn-secondary text-xs font-medium">HTML</button>
+                <button id="exportWordBtn" data-i18n="exportWord" class="px-3 py-1.5 rounded-md btn-secondary text-xs font-medium">Word (.doc)</button>
+                <button id="exportPdfBtn" data-i18n="printPdf" class="px-3 py-1.5 rounded-md btn-secondary text-xs font-medium">Cetak / PDF</button>
+              </div>
             </div>
           </div>
 
@@ -199,19 +200,19 @@
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
             <div class="lg:col-span-8 card rounded-xl grid grid-cols-2 sm:grid-cols-4 overflow-hidden">
               <div class="p-4 border-b sm:border-b-0 border-r border-theme">
-                <span class="text-[11px] text-muted block">Total File</span>
+                <span class="text-[11px] text-muted block" data-i18n="totalFiles">Total File</span>
                 <span id="kpiTotalFiles" class="text-2xl font-semibold font-mono text-main mt-1 block">0</span>
               </div>
               <div class="p-4 border-b sm:border-b-0 sm:border-r border-theme">
-                <span class="text-[11px] text-muted block">Kritis</span>
+                <span class="text-[11px] text-muted block" data-i18n="critical">Kritis</span>
                 <span id="kpiCritical" class="text-2xl font-semibold font-mono text-red-600 mt-1 block">0</span>
               </div>
               <div class="p-4 border-r border-theme">
-                <span class="text-[11px] text-muted block">Peringatan</span>
+                <span class="text-[11px] text-muted block" data-i18n="warning">Peringatan</span>
                 <span id="kpiWarning" class="text-2xl font-semibold font-mono text-amber-600 mt-1 block">0</span>
               </div>
               <div class="p-4">
-                <span class="text-[11px] text-muted block">Aman</span>
+                <span class="text-[11px] text-muted block" data-i18n="noFindingsShort">Tanpa temuan</span>
                 <span id="kpiClean" class="text-2xl font-semibold font-mono text-emerald-600 mt-1 block">0</span>
               </div>
             </div>
@@ -226,7 +227,7 @@
           <!-- Engine Integrations Panel (Tahap 1: OSV, OpenSSF Scorecard, VirusTotal) -->
           <div id="enginesPanel" class="hidden card rounded-xl p-4 space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <span class="text-xs font-semibold text-main">Pemeriksaan Engine Tambahan</span>
+              <span class="text-xs font-semibold text-main" data-i18n="extraEngines">Pemeriksaan Engine Tambahan</span>
               <span class="text-[11px] text-muted">Static Rust • OSV • Scorecard • VirusTotal • YARA-X • ClamAV • Gitleaks • Semgrep</span>
             </div>
             <div id="enginesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5"></div>
@@ -238,18 +239,18 @@
             <div class="lg:col-span-5 card rounded-xl flex flex-col overflow-hidden">
               <div class="p-3.5 border-b border-theme space-y-2.5">
                 <div class="flex items-center justify-between">
-                  <span class="text-xs font-semibold text-main">Daftar File</span>
+                  <span class="text-xs font-semibold text-main" data-i18n="fileList">Daftar File</span>
                   <span id="filteredCount" class="text-[11px] font-mono text-muted">0 file</span>
                 </div>
                 <div class="flex items-center gap-2 surface-muted border border-theme rounded-md px-2.5 py-1.5">
                   <i data-lucide="search" class="w-3.5 h-3.5 text-muted"></i>
-                  <input id="fileSearchInput" type="text" placeholder="Cari file..." class="w-full bg-transparent text-xs text-main placeholder:text-zinc-400 focus:outline-none font-mono" />
+                  <input id="fileSearchInput" type="text" placeholder="Cari file..." data-i18n-placeholder="searchFiles" class="w-full bg-transparent text-xs text-main placeholder:text-zinc-400 focus:outline-none font-mono" />
                 </div>
                 <div class="flex flex-wrap gap-1" id="severityFilters">
-                  <button data-filter="all" class="filter-btn px-2 py-1 rounded text-[11px] font-medium btn-accent">Semua</button>
-                  <button data-filter="critical" class="filter-btn px-2 py-1 rounded text-[11px] font-medium surface-muted text-sub">Kritis</button>
-                  <button data-filter="warning" class="filter-btn px-2 py-1 rounded text-[11px] font-medium surface-muted text-sub">Peringatan</button>
-                  <button data-filter="clean" class="filter-btn px-2 py-1 rounded text-[11px] font-medium surface-muted text-sub">Aman</button>
+                  <button data-filter="all" data-i18n="all" class="filter-btn px-2 py-1 rounded text-[11px] font-medium btn-accent">Semua</button>
+                  <button data-filter="critical" data-i18n="critical" class="filter-btn px-2 py-1 rounded text-[11px] font-medium surface-muted text-sub">Kritis</button>
+                  <button data-filter="warning" data-i18n="warning" class="filter-btn px-2 py-1 rounded text-[11px] font-medium surface-muted text-sub">Peringatan</button>
+                  <button data-filter="clean" data-i18n="noFindingsShort" class="filter-btn px-2 py-1 rounded text-[11px] font-medium surface-muted text-sub">Tanpa temuan</button>
                 </div>
               </div>
               <div id="fileListContainer" class="divide-y divider-theme max-h-[420px] overflow-y-auto">
@@ -259,13 +260,13 @@
 
             <div class="lg:col-span-7 card rounded-xl flex flex-col overflow-hidden">
               <div class="px-4 py-3 border-b border-theme surface-subtle flex items-center justify-between gap-3">
-                <span id="inspectorFilePath" class="text-xs font-mono font-medium text-main truncate">Pilih file untuk diperiksa</span>
+                <span id="inspectorFilePath" class="text-xs font-mono font-medium text-main truncate" data-i18n="chooseFile">Pilih file untuk diperiksa</span>
                 <span id="inspectorBadge" class="shrink-0 px-2 py-0.5 rounded text-[10px] font-semibold border border-theme text-muted surface-muted">-</span>
               </div>
               <div id="inspectorBody" class="p-4 sm:p-5 space-y-4 max-h-[420px] overflow-y-auto flex-1">
                 <div class="flex flex-col items-center justify-center text-center py-14 text-muted">
                   <i data-lucide="file-code" class="w-8 h-8 mb-2 stroke-[1.5]"></i>
-                  <p class="text-xs text-sub">Klik salah satu file di sebelah kiri untuk melihat hasil pemeriksaan.</p>
+                  <p class="text-xs text-sub" data-i18n="chooseFileHint">Klik salah satu file di sebelah kiri untuk melihat hasil pemeriksaan.</p>
                 </div>
               </div>
             </div>
@@ -275,16 +276,16 @@
         <!-- Subtle Steps -->
         <div class="pt-5 border-t border-theme grid grid-cols-1 md:grid-cols-3 gap-6">
           <div class="space-y-1">
-            <h3 class="text-xs font-semibold text-main">1. Ekstraksi Aman</h3>
-            <p class="text-xs text-sub leading-relaxed">Arsip dibaca langsung di memori tanpa menjalankan kode apa pun, serta mengecek path traversal (Zip Slip).</p>
+            <h3 class="text-xs font-semibold text-main" data-i18n="safeExtraction">1. Ekstraksi Aman</h3>
+            <p class="text-xs text-sub leading-relaxed" data-i18n="safeExtractionDescription">Arsip dibaca langsung di memori tanpa menjalankan kode apa pun, serta mengecek path traversal (Zip Slip).</p>
           </div>
           <div class="space-y-1">
-            <h3 class="text-xs font-semibold text-main">2. Analisis Statis</h3>
-            <p class="text-xs text-sub leading-relaxed">Mendeteksi pola <span class="font-mono text-main">eval()</span>, reverse shell, obfuscation Base64, hook <span class="font-mono text-main">postinstall</span>, dan file biner.</p>
+            <h3 class="text-xs font-semibold text-main" data-i18n="staticAnalysis">2. Analisis Statis</h3>
+            <p class="text-xs text-sub leading-relaxed" data-i18n="staticAnalysisDescription" data-i18n-html>Mendeteksi pola <span class="font-mono text-main">eval()</span>, reverse shell, obfuscation Base64, hook <span class="font-mono text-main">postinstall</span>, dan file biner.</p>
           </div>
           <div class="space-y-1">
-            <h3 class="text-xs font-semibold text-main">3. Cross-Check API</h3>
-            <p class="text-xs text-sub leading-relaxed">Pada versi server, kirim hash SHA-256 ke ClamAV, YARA, dan VirusTotal API v3 untuk verifikasi lebih lengkap.</p>
+            <h3 class="text-xs font-semibold text-main" data-i18n="apiCrossCheck">3. Cross-Check API</h3>
+            <p class="text-xs text-sub leading-relaxed" data-i18n="apiCrossCheckDescription">Server memeriksa file dengan ClamAV dan YARA-X. Jika dikonfigurasi, VirusTotal menerima hash SHA-256 untuk cek reputasi.</p>
           </div>
         </div>
       </section>
@@ -292,45 +293,45 @@
       <!-- TAB: API & STACK -->
       <section id="tab-api" class="tab-panel hidden space-y-7 animate-fade-in">
         <div class="space-y-1.5">
-          <h2 class="text-2xl font-semibold tracking-tight text-main">Rekomendasi Stack &amp; REST API</h2>
-          <p class="text-sm text-sub max-w-2xl leading-relaxed">
+          <h2 class="text-2xl font-semibold tracking-tight text-main" data-i18n="apiHeading">Rekomendasi Stack &amp; REST API</h2>
+          <p class="text-sm text-sub max-w-2xl leading-relaxed" data-i18n="apiIntroduction">
             Arsitektur backend yang disarankan untuk menghubungkan RepoCheckMe ke mesin antivirus sesungguhnya melalui API.
           </p>
         </div>
 
         <div class="card rounded-xl overflow-hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
           <div class="p-4 border-b lg:border-b-0 sm:border-r border-theme space-y-1">
-            <span class="text-[11px] font-mono text-muted uppercase">Backend API</span>
+            <span class="text-[11px] font-mono text-muted uppercase" data-i18n="backendApi">Backend API</span>
             <h3 class="text-sm font-semibold text-main">Rust + Axum</h3>
-            <p class="text-xs text-sub leading-relaxed">Pemindaian cepat di memori dengan <span class="font-mono">zip</span>, <span class="font-mono">regex</span>, dan <span class="font-mono">sha2</span>.</p>
+            <p class="text-xs text-sub leading-relaxed" data-i18n="backendDescription" data-i18n-html>Pemindaian cepat di memori dengan <span class="font-mono">zip</span>, <span class="font-mono">regex</span>, dan <span class="font-mono">sha2</span>.</p>
           </div>
           <div class="p-4 border-b lg:border-b-0 lg:border-r border-theme space-y-1">
-            <span class="text-[11px] font-mono text-muted uppercase">Frontend</span>
+            <span class="text-[11px] font-mono text-muted uppercase" data-i18n="frontend">Frontend</span>
             <h3 class="text-sm font-semibold text-main">HTML/JS Modular</h3>
-            <p class="text-xs text-sub leading-relaxed">Tailwind CSS untuk tampilan minimalis, responsif, dan upload drag-and-drop cepat.</p>
+            <p class="text-xs text-sub leading-relaxed" data-i18n="frontendDescription">Tailwind CSS untuk tampilan minimalis, responsif, dan upload drag-and-drop cepat.</p>
           </div>
           <div class="p-4 border-b sm:border-b-0 sm:border-r border-theme space-y-1">
-            <span class="text-[11px] font-mono text-muted uppercase">Scan Engine</span>
+            <span class="text-[11px] font-mono text-muted uppercase" data-i18n="scanEngine">Scan Engine</span>
             <h3 class="text-sm font-semibold text-main">ClamAV + YARA</h3>
-            <p class="text-xs text-sub leading-relaxed">ClamAV memeriksa signature binary, YARA mencocokkan aturan pola malware kustom.</p>
+            <p class="text-xs text-sub leading-relaxed" data-i18n="engineDescription">ClamAV memeriksa signature binary, YARA mencocokkan aturan pola malware kustom.</p>
           </div>
           <div class="p-4 space-y-1">
-            <span class="text-[11px] font-mono text-muted uppercase">Threat Intel</span>
+            <span class="text-[11px] font-mono text-muted uppercase" data-i18n="threatIntel">Threat Intel</span>
             <h3 class="text-sm font-semibold text-main">VirusTotal API v3</h3>
-            <p class="text-xs text-sub leading-relaxed">Cek reputasi hash SHA-256 terhadap 70+ mesin antivirus.</p>
+            <p class="text-xs text-sub leading-relaxed" data-i18n="threatIntelDescription">Cek reputasi hash SHA-256 terhadap 70+ mesin antivirus.</p>
           </div>
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
           <div class="lg:col-span-5 space-y-2.5">
-            <span class="text-xs font-semibold text-main block mb-2">Contoh Endpoint</span>
+            <span class="text-xs font-semibold text-main block mb-2" data-i18n="endpointExamples">Contoh Endpoint</span>
 
             <button class="endpoint-card w-full text-left card rounded-lg p-3.5 endpoint-active transition-colors" data-endpoint="upload">
               <div class="flex items-center gap-2 mb-1">
                 <span class="px-1.5 py-0.5 rounded text-[10px] font-mono font-semibold border badge-safe">POST</span>
                 <code class="text-xs font-mono text-main">/api/v1/scan/zip</code>
               </div>
-              <p class="text-xs text-sub">Upload file ZIP langsung (<span class="font-mono">multipart/form-data</span>).</p>
+              <p class="text-xs text-sub" data-i18n="uploadZipDescription" data-i18n-html>Upload file ZIP langsung (<span class="font-mono">multipart/form-data</span>).</p>
             </button>
 
             <button class="endpoint-card w-full text-left card rounded-lg p-3.5 transition-colors" data-endpoint="github">
@@ -338,23 +339,23 @@
                 <span class="px-1.5 py-0.5 rounded text-[10px] font-mono font-semibold border badge-safe">POST</span>
                 <code class="text-xs font-mono text-main">/api/v1/scan/github</code>
               </div>
-              <p class="text-xs text-sub">Kirim URL GitHub agar server mengunduh &amp; memindai arsip.</p>
+              <p class="text-xs text-sub" data-i18n="githubScanDescription">Kirim URL GitHub agar server mengunduh &amp; memindai arsip.</p>
             </button>
 
             <button class="endpoint-card w-full text-left card rounded-lg p-3.5 transition-colors" data-endpoint="fastapi">
               <div class="flex items-center gap-2 mb-1">
-                <span class="px-1.5 py-0.5 rounded text-[10px] font-mono font-semibold border border-theme surface-muted text-sub">PY</span>
-                <code class="text-xs font-mono text-main">main.py (Starter FastAPI)</code>
+                <span class="px-1.5 py-0.5 rounded text-[10px] font-mono font-semibold border border-theme surface-muted text-sub">RS</span>
+                  <code class="text-xs font-mono text-main">cargo run</code>
               </div>
-              <p class="text-xs text-sub">Kode dasar backend untuk membaca ZIP dan cek pola berbahaya.</p>
+              <p class="text-xs text-sub" data-i18n="localServerDescription">Cara menjalankan server Rust di komputer sendiri.</p>
             </button>
 
             <div class="mt-4 rounded-lg p-3.5 surface-muted border border-theme space-y-1.5">
-              <p class="text-xs font-semibold text-main">Catatan Keamanan Backend</p>
+              <p class="text-xs font-semibold text-main" data-i18n="backendSecurityNotes">Catatan Keamanan Backend</p>
               <ul class="text-[11px] text-sub space-y-1 list-disc list-inside leading-relaxed">
-                <li>Jalankan scanner di dalam <strong>Docker container</strong> non-root.</li>
-                <li>Batasi ukuran ekstraksi untuk mencegah <strong>Zip Bomb</strong> &amp; <strong>Zip Slip</strong>.</li>
-                <li>Jangan menjalankan <span class="font-mono">npm install</span> atau <span class="font-mono">setup.py</span> pada repo yang discan.</li>
+                <li data-i18n="dockerNote" data-i18n-html>Jalankan scanner di dalam <strong>Docker container</strong> non-root.</li>
+                <li data-i18n="zipLimitNote" data-i18n-html>Batasi ukuran ekstraksi untuk mencegah <strong>Zip Bomb</strong> &amp; <strong>Zip Slip</strong>.</li>
+                <li data-i18n="doNotInstallNote" data-i18n-html>Jangan menjalankan <span class="font-mono">npm install</span> atau <span class="font-mono">setup.py</span> pada repo yang discan.</li>
               </ul>
             </div>
           </div>
@@ -364,7 +365,7 @@
               <span id="codeTitle" class="text-[11px] font-mono text-zinc-300 truncate">POST /api/v1/scan/zip</span>
               <button id="copyCodeBtn" class="px-2 py-1 rounded bg-zinc-800 hover:bg-zinc-700 text-[11px] font-medium text-zinc-200 transition-colors inline-flex items-center gap-1">
                 <i data-lucide="copy" class="w-3 h-3"></i>
-                Salin
+                <span data-i18n="copy">Salin</span>
               </button>
             </div>
             <pre id="apiCodeBlock" class="p-4 text-[11.5px] font-mono text-zinc-200 overflow-x-auto leading-relaxed flex-1"></pre>
@@ -376,13 +377,20 @@
       <section id="tab-history" class="tab-panel hidden space-y-5 animate-fade-in">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 class="text-2xl font-semibold tracking-tight text-main">Riwayat Pemindaian</h2>
-            <p class="text-xs text-sub mt-0.5">Tersimpan secara lokal di browser pada perangkat ini.</p>
+            <h2 class="text-2xl font-semibold tracking-tight text-main" data-i18n="scanHistory">Riwayat Pemindaian</h2>
+            <p class="text-xs text-sub mt-0.5" data-i18n="historyDescription">Laporan hasil scan baru tersimpan di browser ini dan bisa dibuka kembali. Riwayat lama hanya memiliki ringkasan. Pilih beberapa untuk dihapus.</p>
           </div>
-          <button id="clearHistoryBtn" class="px-3 py-1.5 rounded-md text-xs font-medium btn-secondary inline-flex items-center gap-1.5">
-            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-            Hapus Semua
-          </button>
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="selectedHistoryCount" class="text-xs text-muted" data-i18n="selectedCount">0 dipilih</span>
+            <button id="deleteSelectedHistoryBtn" disabled class="px-3 py-1.5 rounded-md text-xs font-medium btn-secondary inline-flex items-center gap-1.5 disabled:opacity-50">
+              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+              <span data-i18n="deleteSelected">Hapus Dipilih</span>
+            </button>
+            <button id="clearHistoryBtn" class="px-3 py-1.5 rounded-md text-xs font-medium btn-secondary inline-flex items-center gap-1.5">
+              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+              <span data-i18n="deleteAll">Hapus Semua</span>
+            </button>
+          </div>
         </div>
 
         <div id="historyContainer" class="card rounded-xl overflow-hidden">
@@ -396,8 +404,8 @@
   <!-- Footer -->
   <footer class="border-t border-theme py-4 px-4" style="background-color: var(--surface);">
     <div class="max-w-5xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-muted">
-      <span>RepoCheckMe — Static analysis di backend Rust &amp; SHA-256.</span>
-      <span>Hubungkan ke ClamAV + YARA + VirusTotal v3 untuk produksi.</span>
+      <span data-i18n="footerStatic">RepoCheckMe — Analisis statis di backend Rust &amp; SHA-256.</span>
+      <span data-i18n="footerEngines">Hubungkan ke ClamAV + YARA + VirusTotal v3 untuk produksi.</span>
     </div>
   </footer>
 
