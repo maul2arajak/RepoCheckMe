@@ -21,6 +21,12 @@ RepoCheckMe is a Rust-based security scanner for ZIP archives and public GitHub 
 - Export reports as JSON, HTML, or Word (`.doc`); print to PDF from the browser.
 - Switch between Indonesian and English, and between light and dark themes.
 
+## Screenshots
+
+| Scanner | Scan results | Scan history |
+|---|---|---|
+| [![Scanner page](assets/screenshots/scanner.png)](assets/screenshots/scanner.png) | [![Scan results](assets/screenshots/scan-results.png)](assets/screenshots/scan-results.png) | [![Scan history](assets/screenshots/scan-history.png)](assets/screenshots/scan-history.png) |
+
 ## Risk scoring
 
 RepoCheckMe adapts CVSS score bands by multiplying its score by 10: Critical 90–100, High 70–89, Medium 40–69, and Low 1–39. The most severe finding determines the band. A result is marked **Dangerous** at 70 or higher and **Caution** at 20 or higher. This is a RepoCheckMe-specific adaptation, not an official CVSS score.
